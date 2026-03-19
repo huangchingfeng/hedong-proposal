@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>禾東創意 x Autolab — AI 深度導入方案</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* === Reset & Base === */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --cyan:#00D4FF;--cyan-dark:#0099BB;--cyan-10:rgba(0,212,255,0.10);--cyan-20:rgba(0,212,255,0.20);--cyan-40:rgba(0,212,255,0.40);
+  --navy:#0A1628;--navy2:#0F1D32;--navy3:#152035;--navy4:#1B2A45;--navy5:#223558;
+  --white:#FFFFFF;--gray200:#C7C7CC;--gray300:#8E8E93;--gray400:#636366;--gray500:#48484A;
+  --orange:#FF6B35;--orange-10:rgba(255,107,53,0.10);--orange-20:rgba(255,107,53,0.20);
+  --success:#34C759;--success-10:rgba(52,199,89,0.10);
+  --glow:0 0 20px rgba(0,212,255,0.15),0 0 40px rgba(0,212,255,0.05);
+  --glow-strong:0 0 20px rgba(0,212,255,0.3),0 0 60px rgba(0,212,255,0.1);
+}
+html{scroll-behavior:smooth;scroll-padding-top:80px;}
+body{background:var(--navy);color:var(--white);font-family:'Inter','Noto Sans TC',-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.7;overflow-x:hidden;}
+
+/* === Typography === */
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:900;line-height:1.1;letter-spacing:-2px;}
+h2{font-size:clamp(1.5rem,3.5vw,2.25rem);font-weight:800;line-height:1.15;letter-spacing:-1px;}
+h3{font-size:18px;font-weight:600;line-height:1.35;}
+p{font-size:15px;color:var(--gray200);line-height:1.7;}
+.overline{font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);}
+
+/* === Layout === */
+.container{max-width:1100px;margin:0 auto;padding:0 24px;}
+section{padding:96px 0;}
+@media(max-width:768px){section{padding:64px 0;}}
+
+/* === Nav === */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,22,40,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--navy3);transition:all 0.3s;}
+nav .inner{max-width:1100px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;}
+nav .logo-text{font-size:14px;font-weight:700;color:var(--cyan);letter-spacing:2px;}
+nav .nav-links{display:flex;gap:24px;}
+nav .nav-links a{color:var(--gray300);text-decoration:none;font-size:13px;font-weight:500;transition:color 0.2s;}
+nav .nav-links a:hover{color:var(--cyan);}
+@media(max-width:768px){nav .nav-links{display:none;}}
+
+/* === Hero === */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:80px;}
+.hero::before{content:'';position:absolute;top:-20%;right:-10%;width:600px;height:600px;background:radial-gradient(circle,rgba(0,212,255,0.08) 0%,transparent 70%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-10%;left:-5%;width:400px;height:400px;background:radial-gradient(circle,rgba(255,107,53,0.04) 0%,transparent 70%);pointer-events:none;}
+.hero-content{position:relative;z-index:1;max-width:720px;}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:100px;background:var(--cyan-10);border:1px solid var(--cyan-20);font-size:12px;font-weight:600;color:var(--cyan);margin-bottom:24px;}
+.hero .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.hero h1{margin-bottom:20px;}
+.hero h1 .gradient{background:linear-gradient(135deg,var(--cyan),#33DDFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero .subtitle{font-size:18px;color:var(--gray200);margin-bottom:40px;max-width:560px;line-height:1.8;}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap;}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:8px;background:var(--cyan);color:var(--navy);font-size:14px;font-weight:700;text-decoration:none;transition:all 0.2s;border:none;cursor:pointer;}
+.btn-primary:hover{background:#33DDFF;box-shadow:var(--glow);}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:8px;background:transparent;color:var(--cyan);font-size:14px;font-weight:600;text-decoration:none;border:1.5px solid var(--cyan);transition:all 0.2s;cursor:pointer;}
+.btn-secondary:hover{background:var(--cyan-10);}
+.hero-meta{margin-top:48px;display:flex;gap:32px;flex-wrap:wrap;}
+.hero-meta .item{display:flex;flex-direction:column;gap:4px;}
+.hero-meta .num{font-size:28px;font-weight:900;color:var(--cyan);font-family:'Inter',sans-serif;}
+.hero-meta .label{font-size:12px;color:var(--gray400);font-weight:500;}
+
+/* === Scroll Animation === */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-delay-1{transition-delay:0.1s;}
+.reveal-delay-2{transition-delay:0.2s;}
+.reveal-delay-3{transition-delay:0.3s;}
+
+/* === Divider === */
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,var(--cyan-20),transparent);margin:0 auto;max-width:600px;}
+
+/* === Reality Section === */
+.reality{background:var(--navy);}
+.reality-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:48px;}
+@media(max-width:768px){.reality-grid{grid-template-columns:1fr;}}
+.reality-card{padding:32px;border-radius:16px;border:1px solid var(--navy3);background:var(--navy2);transition:all 0.3s;}
+.reality-card:hover{border-color:var(--cyan-20);transform:translateY(-2px);}
+.reality-card.highlight{border-color:var(--cyan-20);background:linear-gradient(135deg,var(--navy2),rgba(0,212,255,0.03));}
+.reality-card .icon{font-size:32px;margin-bottom:16px;}
+.reality-card h3{margin-bottom:12px;color:var(--white);}
+.reality-card p{font-size:14px;line-height:1.8;}
+
+/* === Approach Section === */
+.approach{background:linear-gradient(180deg,var(--navy) 0%,rgba(15,29,50,0.5) 100%);}
+.approach-steps{display:flex;flex-direction:column;gap:0;margin-top:48px;position:relative;}
+.approach-steps::before{content:'';position:absolute;left:24px;top:24px;bottom:24px;width:2px;background:linear-gradient(180deg,var(--cyan),var(--orange));border-radius:2px;}
+@media(max-width:768px){.approach-steps::before{left:20px;}}
+.step{display:flex;gap:32px;padding:32px 0;position:relative;}
+@media(max-width:768px){.step{gap:20px;}}
+.step-dot{width:48px;height:48px;min-width:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:var(--navy);background:var(--cyan);position:relative;z-index:1;box-shadow:0 0 20px rgba(0,212,255,0.3);}
+.step:nth-child(2) .step-dot{background:var(--orange);box-shadow:0 0 20px rgba(255,107,53,0.3);}
+.step:nth-child(3) .step-dot{background:var(--success);box-shadow:0 0 20px rgba(52,199,89,0.3);}
+.step-content h3{font-size:20px;font-weight:700;margin-bottom:8px;}
+.step-content p{font-size:14px;line-height:1.8;}
+.step-content .tag{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:600;background:var(--cyan-10);color:var(--cyan);}
+.step:nth-child(2) .step-content .tag{background:var(--orange-10);color:var(--orange);}
+.step:nth-child(3) .step-content .tag{background:var(--success-10);color:var(--success);}
+
+/* === Scenarios Section === */
+.scenarios{background:var(--navy);}
+.scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px;}
+@media(max-width:900px){.scenario-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){.scenario-grid{grid-template-columns:1fr;}}
+.scenario-card{padding:28px;border-radius:14px;background:var(--navy2);border:1px solid var(--navy3);transition:all 0.3s;position:relative;overflow:hidden;}
+.scenario-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--cyan);transform:scaleX(0);transition:transform 0.3s;transform-origin:left;}
+.scenario-card:hover::before{transform:scaleX(1);}
+.scenario-card:hover{border-color:var(--cyan-20);transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+.scenario-card .emoji{font-size:28px;margin-bottom:14px;}
+.scenario-card h3{font-size:16px;margin-bottom:8px;color:var(--white);}
+.scenario-card p{font-size:13px;line-height:1.7;color:var(--gray300);}
+.scenario-card .result{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--cyan-10);font-size:12px;color:var(--cyan);font-weight:600;line-height:1.6;}
+
+/* === Demo Section === */
+.demos{background:linear-gradient(180deg,var(--navy),var(--navy2));}
+.demo-showcase{margin-top:48px;display:flex;flex-direction:column;gap:16px;}
+.demo-item{display:flex;align-items:center;gap:20px;padding:20px 24px;border-radius:12px;background:var(--navy2);border:1px solid var(--navy3);transition:all 0.25s;}
+.demo-item:hover{border-color:var(--cyan-20);background:var(--navy3);}
+.demo-num{font-size:24px;font-weight:900;color:var(--cyan);font-family:'JetBrains Mono',monospace;min-width:40px;}
+.demo-text h3{font-size:15px;font-weight:600;color:var(--white);margin-bottom:4px;}
+.demo-text p{font-size:13px;color:var(--gray300);}
+.demo-tag{margin-left:auto;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:600;white-space:nowrap;}
+.demo-tag.time{background:var(--cyan-10);color:var(--cyan);}
+.demo-tag.cost{background:var(--success-10);color:var(--success);}
+@media(max-width:600px){.demo-item{flex-wrap:wrap;}.demo-tag{margin-left:0;margin-top:8px;}}
+
+/* === Instructor Section === */
+.instructor{background:var(--navy);position:relative;}
+.instructor-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:64px;align-items:center;margin-top:48px;}
+@media(max-width:768px){.instructor-grid{grid-template-columns:1fr;gap:32px;}}
+.instructor-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+.stat-card{padding:24px;border-radius:12px;background:var(--navy2);border:1px solid var(--navy3);text-align:center;transition:all 0.3s;}
+.stat-card:hover{border-color:var(--cyan-20);box-shadow:var(--glow);}
+.stat-card .num{font-size:36px;font-weight:900;background:linear-gradient(135deg,var(--cyan),#33DDFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Inter',sans-serif;}
+.stat-card .label{font-size:13px;color:var(--gray300);margin-top:4px;}
+.instructor-info h3{font-size:24px;font-weight:800;margin-bottom:16px;}
+.instructor-info .title{color:var(--cyan);font-size:14px;font-weight:600;margin-bottom:12px;}
+.instructor-info p{font-size:14px;line-height:1.8;margin-bottom:16px;}
+.client-logos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.client-logos .logo-tag{padding:6px 14px;border-radius:100px;background:var(--navy3);font-size:12px;color:var(--gray300);border:1px solid var(--navy4);}
+
+/* === Plans Section === */
+.plans{background:linear-gradient(180deg,var(--navy),var(--navy2));}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;}
+@media(max-width:900px){.plans-grid{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto;}}
+.plan-card{padding:36px 28px;border-radius:16px;background:var(--navy2);border:1px solid var(--navy3);transition:all 0.3s;position:relative;}
+.plan-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.3);}
+.plan-card.featured{border-color:var(--cyan);background:linear-gradient(135deg,var(--navy2),rgba(0,212,255,0.05));}
+.plan-card.featured::before{content:'推薦';position:absolute;top:-12px;right:20px;padding:4px 16px;border-radius:100px;background:var(--cyan);color:var(--navy);font-size:11px;font-weight:800;}
+.plan-card .plan-name{font-size:13px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.plan-card h3{font-size:22px;font-weight:800;margin-bottom:16px;color:var(--white);}
+.plan-card .plan-desc{font-size:13px;color:var(--gray300);margin-bottom:24px;line-height:1.7;}
+.plan-card ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+.plan-card ul li{font-size:14px;color:var(--gray200);display:flex;align-items:flex-start;gap:10px;line-height:1.6;}
+.plan-card ul li::before{content:'';display:inline-block;width:18px;height:18px;min-width:18px;border-radius:50%;background:var(--cyan-10);margin-top:2px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2300D4FF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;}
+.plan-card .plan-cta{width:100%;padding:14px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center;text-decoration:none;display:block;}
+.plan-card .plan-cta.primary{background:var(--cyan);color:var(--navy);border:none;}
+.plan-card .plan-cta.primary:hover{background:#33DDFF;box-shadow:var(--glow);}
+.plan-card .plan-cta.secondary{background:transparent;color:var(--cyan);border:1.5px solid var(--cyan);}
+.plan-card .plan-cta.secondary:hover{background:var(--cyan-10);}
+
+/* === Roadmap Section === */
+.roadmap{background:var(--navy);}
+.roadmap-header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px;}
+.roadmap-header .hours{font-size:14px;font-weight:600;padding:4px 14px;border-radius:100px;background:var(--cyan-10);color:var(--cyan);}
+.roadmap-total{display:inline-flex;align-items:center;gap:12px;padding:12px 24px;border-radius:12px;background:var(--navy2);border:1px solid var(--cyan-20);margin-top:48px;margin-bottom:48px;}
+.roadmap-total .big{font-size:32px;font-weight:900;color:var(--cyan);font-family:'Inter',sans-serif;}
+.roadmap-total .desc{font-size:14px;color:var(--gray200);}
+.phase{margin-bottom:48px;padding:36px;border-radius:16px;background:var(--navy2);border:1px solid var(--navy3);position:relative;overflow:hidden;transition:all 0.3s;}
+.phase:hover{border-color:var(--cyan-20);}
+.phase::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;}
+.phase.p1::before{background:var(--cyan);}
+.phase.p2::before{background:var(--orange);}
+.phase.p3::before{background:var(--success);}
+.phase-top{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.phase-badge{padding:6px 14px;border-radius:100px;font-size:12px;font-weight:700;letter-spacing:1px;}
+.phase.p1 .phase-badge{background:var(--cyan-10);color:var(--cyan);}
+.phase.p2 .phase-badge{background:var(--orange-10);color:var(--orange);}
+.phase.p3 .phase-badge{background:var(--success-10);color:var(--success);}
+.phase-hours{font-size:13px;color:var(--gray300);font-weight:600;}
+.phase h3{font-size:20px;font-weight:700;margin-bottom:16px;}
+.phase-items{display:flex;flex-direction:column;gap:16px;}
+.phase-item{display:flex;gap:16px;align-items:flex-start;}
+.phase-item .bullet{min-width:8px;height:8px;border-radius:50%;margin-top:7px;}
+.phase.p1 .phase-item .bullet{background:var(--cyan);}
+.phase.p2 .phase-item .bullet{background:var(--orange);}
+.phase.p3 .phase-item .bullet{background:var(--success);}
+.phase-item-content h4{font-size:15px;font-weight:600;color:var(--white);margin-bottom:4px;}
+.phase-item-content p{font-size:13px;color:var(--gray300);line-height:1.6;}
+.deliverable{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:600;background:var(--navy3);color:var(--gray200);border:1px solid var(--navy4);}
+.deliverable::before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2334C759' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:10px;}
+
+/* === Case Studies === */
+.case-studies{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px;}
+@media(max-width:768px){.case-studies{grid-template-columns:1fr;}}
+.case-card{padding:28px;border-radius:14px;background:var(--navy2);border:1px solid var(--navy3);transition:all 0.3s;}
+.case-card:hover{border-color:var(--cyan-20);transform:translateY(-2px);}
+.case-card .company{font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+.case-card h4{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--white);}
+.case-card .metric{display:flex;align-items:baseline;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--navy3);}
+.case-card .metric .number{font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--cyan),#33DDFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.case-card .metric .desc{font-size:13px;color:var(--gray300);}
+
+/* === CTA Section === */
+.cta-section{background:linear-gradient(135deg,var(--navy2),rgba(0,212,255,0.03));padding:96px 0;text-align:center;position:relative;overflow:hidden;}
+.cta-section::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(0,212,255,0.06) 0%,transparent 60%);pointer-events:none;}
+.cta-section h2{margin-bottom:16px;}
+.cta-section p{max-width:520px;margin:0 auto 40px;font-size:16px;}
+.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+
+/* === Quote === */
+.quote-box{margin-top:48px;padding:32px;border-radius:16px;background:linear-gradient(135deg,var(--navy2),rgba(0,212,255,0.03));border:1px solid var(--cyan-20);position:relative;}
+.quote-box::before{content:'\201C';position:absolute;top:16px;left:24px;font-size:64px;color:var(--cyan);opacity:0.2;font-family:Georgia,serif;line-height:1;}
+.quote-box p{font-size:18px;font-weight:500;line-height:1.8;color:var(--white);padding-left:48px;}
+.quote-box .author{margin-top:16px;padding-left:48px;font-size:13px;color:var(--gray400);}
+
+/* === Footer === */
+footer{padding:48px 0;text-align:center;border-top:1px solid var(--navy3);}
+footer p{font-size:13px;color:var(--gray400);}
+footer a{color:var(--cyan);text-decoration:none;}
+footer .footer-links{display:flex;gap:24px;justify-content:center;margin-top:16px;}
+footer .footer-links a{font-size:13px;color:var(--gray300);}
+footer .footer-links a:hover{color:var(--cyan);}
+
+/* === Utilities === */
+.text-cyan{color:var(--cyan);}
+.text-orange{color:var(--orange);}
+.text-center{text-align:center;}
+.mt-8{margin-top:8px;}
+.mt-16{margin-top:16px;}
+.mt-24{margin-top:24px;}
+.mb-8{margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="inner">
+    <div class="logo-text">AUTOLAB</div>
+    <div class="nav-links">
+      <a href="#why">為什麼是 AI</a>
+      <a href="#approach">導入方式</a>
+      <a href="#scenarios">應用場景</a>
+      <a href="#instructor">關於阿峰老師</a>
+      <a href="#plans">陪跑路線圖</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="badge reveal"><span class="dot"></span>專屬提案 — 2026 年 3 月</div>
+      <h1 class="reveal reveal-delay-1">
+        禾東創意<br>
+        <span class="gradient">AI 深度導入方案</span>
+      </h1>
+      <p class="subtitle reveal reveal-delay-2">
+        不是上一堂課就結束。是老闆親自上手，讓 AI 成為你接案、提案、交付的核心競爭力。
+      </p>
+      <div class="hero-cta reveal reveal-delay-3">
+        <a href="#plans" class="btn-primary">查看方案</a>
+        <a href="#approach" class="btn-secondary">了解導入方式</a>
+      </div>
+      <div class="hero-meta reveal reveal-delay-3">
+        <div class="item"><span class="num">400+</span><span class="label">合作企業</span></div>
+        <div class="item"><span class="num">300+</span><span class="label">場課程</span></div>
+        <div class="item"><span class="num">10,000+</span><span class="label">學員</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- The Reality -->
+<section id="why" class="reality">
+  <div class="container">
+    <p class="overline reveal">THE REALITY</p>
+    <h2 class="reveal">為什麼設計公司的老闆<br>要比員工先會用 AI</h2>
+    <div class="reality-grid">
+      <div class="reality-card reveal">
+        <div class="icon">&#x1F6E1;</div>
+        <h3>員工的真實心態</h3>
+        <p>「學 AI = 效率更高 = 做更多事 = 不想學」<br>這不是抱怨，是人性。就算你安排了培訓課程，多數員工的害怕會大於興奮。尤其設計師，從恐懼可能誕生出驕傲。</p>
+      </div>
+      <div class="reality-card reveal reveal-delay-1">
+        <div class="icon">&#x1F451;</div>
+        <h3>老闆帶頭用，團隊才會跟</h3>
+        <p>就像 BNI 說要 Givers Gain，但不是每個人都真的做到。當老闆自己都不用 AI，員工更不可能用。但當你展示 AI 做出來的成果，團隊會開始好奇。</p>
+      </div>
+      <div class="reality-card highlight reveal reveal-delay-2">
+        <div class="icon">&#x1F50D;</div>
+        <h3>你會更知道要找什麼人</h3>
+        <p>當你真的懂 AI 能做什麼，未來找人時你會更清楚需要什麼人才。面試者說「我會用 AI」跟你自己知道「他真的會」，這之間的差距，只有親手做過才分得出來。</p>
+      </div>
+      <div class="reality-card highlight reveal reveal-delay-3">
+        <div class="icon">&#x1F680;</div>
+        <h3>你接下來三年可能不用再請人</h3>
+        <p>AI 不是取代人，是讓你一個人做到三個人的事。標準化成本、客製化收費。小型客戶用 AI 快速交付，騰出時間做高價值的大案子。</p>
+      </div>
+    </div>
+
+    <div class="quote-box reveal">
+      <p>與其讓資深同仁不願意用 AI，你一直推他用，不如找一個讀大學時就在用 AI 的人。他夠便宜、他懂 AI、他願意用。</p>
+      <div class="author">— 阿峰老師，400+ 企業培訓實戰觀察</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Our Approach -->
+<section id="approach" class="approach">
+  <div class="container">
+    <p class="overline reveal">OUR APPROACH</p>
+    <h2 class="reveal">教練式 AI 導入<br><span class="text-cyan">不是上課，是帶你做</span></h2>
+    <p class="mt-16 reveal" style="max-width:600px;">不講理論、不聊趨勢。每次 coaching 都用你的真實案子來練，做完就能直接用在工作上。</p>
+
+    <div class="approach-steps">
+      <div class="step reveal">
+        <div class="step-dot">1</div>
+        <div class="step-content">
+          <h3>老闆先行</h3>
+          <p>Claire + 核心夥伴，1 對 2 深度 coaching。用禾東的真實客戶案例來操作 AI，從提案、文案、網站到多語系，每個環節都親手做一遍。你不是在學工具，你是在重新設計你的工作流。</p>
+          <span class="tag">Phase 1 — 立即啟動</span>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-dot">2</div>
+        <div class="step-content">
+          <h3>發現最佳應用點</h3>
+          <p>Coaching 過程中，你會自己發現哪些環節 AI 最有效。哪些工作可以標準化、哪些適合讓員工學、哪些只有老闆需要知道。這個判斷力，比學會任何工具都重要。</p>
+          <span class="tag">Phase 2 — 累積洞察</span>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-dot">3</div>
+        <div class="step-content">
+          <h3>團隊精準導入</h3>
+          <p>根據你親身體驗後的判斷，我們再決定教團隊什麼。教工具就好，不用教觀念。不用教未來趨勢。他有興趣，自己會跟上。沒興趣，講再多也沒用。</p>
+          <span class="tag">Phase 3 — 按需展開</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Application Scenarios -->
+<section id="scenarios" class="scenarios">
+  <div class="container">
+    <p class="overline reveal">FOR HEDONG CREATIVE</p>
+    <h2 class="reveal">禾東創意專屬<br><span class="text-cyan">AI 應用場景</span></h2>
+    <p class="mt-16 reveal" style="max-width:600px;">根據我們 3/19 會議的討論，以下是你最可能立刻用上的場景。</p>
+
+    <div class="scenario-grid">
+      <div class="scenario-card reveal">
+        <div class="emoji">&#x1F310;</div>
+        <h3>AI 快速出 Landing Page</h3>
+        <p>小型客戶的簡單網站需求，用 AI 在幾小時內從零到上線。WordPress 串接、後台管理，全部 AI 搞定。</p>
+        <div class="result">標準化成本，客製化收費。一個案子從 2 週變 2 天。</div>
+      </div>
+      <div class="scenario-card reveal reveal-delay-1">
+        <div class="emoji">&#x1F30F;</div>
+        <h3>多語系網站</h3>
+        <p>透過 CC 人脈接海外案子。日文版、韓文版、英文版，AI 翻譯 + 在地化，成本趨近於零。</p>
+        <div class="result">別人收三份錢，你收一份錢做三個語言。客戶愛死你。</div>
+      </div>
+      <div class="scenario-card reveal reveal-delay-2">
+        <div class="emoji">&#x1F4DD;</div>
+        <h3>提案與文案生成</h3>
+        <p>客戶 brief 進來，AI 十分鐘出提案框架。文案初稿、設計方向建議、競品分析，一氣呵成。</p>
+        <div class="result">提案速度快 3 倍，品質不降反升。</div>
+      </div>
+      <div class="scenario-card reveal">
+        <div class="emoji">&#x1F4CA;</div>
+        <h3>客戶溝通自動化</h3>
+        <p>會議記錄自動整理、Email 自動撰寫、報價單一鍵生成。跟客戶的溝通效率翻倍。</p>
+        <div class="result">花在行政的時間砍半，專注在創意本身。</div>
+      </div>
+      <div class="scenario-card reveal reveal-delay-1">
+        <div class="emoji">&#x1F3A8;</div>
+        <h3>設計素材加速</h3>
+        <p>AI 生成設計參考圖、風格板、配色方案。不是取代設計師，是讓設計師把時間花在真正需要創意的地方。</p>
+        <div class="result">前期發想時間從 2 小時變 20 分鐘。</div>
+      </div>
+      <div class="scenario-card reveal reveal-delay-2">
+        <div class="emoji">&#x1F4B0;</div>
+        <h3>業務流程重塑</h3>
+        <p>從接案到交付的每個環節，找出 AI 可以介入的點。建立 SOP，讓 AI 處理重複性工作。</p>
+        <div class="result">同樣的團隊規模，承接 2 倍的案量。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Demo Showcase -->
+<section class="demos">
+  <div class="container">
+    <p class="overline reveal">LIVE DEMO</p>
+    <h2 class="reveal">會議中展示的<br><span class="text-cyan">真實案例</span></h2>
+    <p class="mt-16 reveal" style="max-width:600px;">這些不是假設，是阿峰老師正在用的 AI 工作流。每一個都可以教你做。</p>
+
+    <div class="demo-showcase">
+      <div class="demo-item reveal">
+        <div class="demo-num">01</div>
+        <div class="demo-text">
+          <h3>Landing Page 從零到上線</h3>
+          <p>在飛機上 3 小時完成一個完整的電商 Landing Page，含後台與數據分析</p>
+        </div>
+        <span class="demo-tag time">3 小時</span>
+      </div>
+      <div class="demo-item reveal">
+        <div class="demo-num">02</div>
+        <div class="demo-text">
+          <h3>政府表格自動填寫</h3>
+          <p>新創總會要求的開課規劃書，三份 Word 檔全部 AI 寫完</p>
+        </div>
+        <span class="demo-tag cost">零成本</span>
+      </div>
+      <div class="demo-item reveal">
+        <div class="demo-num">03</div>
+        <div class="demo-text">
+          <h3>語音轉業務報表</h3>
+          <p>業務嘴巴講完，AI 自動轉成表單並同步到 Google Sheet</p>
+        </div>
+        <span class="demo-tag time">20 分鐘開發</span>
+      </div>
+      <div class="demo-item reveal">
+        <div class="demo-num">04</div>
+        <div class="demo-text">
+          <h3>AI 開發票 + 寄 Email</h3>
+          <p>跟 AI 說客戶名稱和金額，自動開電子發票並寄送通知信</p>
+        </div>
+        <span class="demo-tag cost">全自動</span>
+      </div>
+      <div class="demo-item reveal">
+        <div class="demo-num">05</div>
+        <div class="demo-text">
+          <h3>多語系活動網站</h3>
+          <p>亞洲商媒會網站，一份原稿自動產出日文版、韓文版、中文版</p>
+        </div>
+        <span class="demo-tag cost">每個語言 NT$20</span>
+      </div>
+      <div class="demo-item reveal">
+        <div class="demo-num">06</div>
+        <div class="demo-text">
+          <h3>WordPress 部落格全自動</h3>
+          <p>串接 API，AI 自動上稿、管理電子報訂閱、SEO 設定</p>
+        </div>
+        <span class="demo-tag cost">零成本</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- About Instructor -->
+<section id="instructor" class="instructor">
+  <div class="container">
+    <p class="overline reveal">YOUR COACH</p>
+    <h2 class="reveal">關於<span class="text-cyan">阿峰老師</span></h2>
+
+    <div class="instructor-grid">
+      <div class="instructor-stats reveal">
+        <div class="stat-card">
+          <div class="num">400+</div>
+          <div class="label">合作企業</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">160</div>
+          <div class="label">去年授課堂數</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">1,000+</div>
+          <div class="label">去年授課小時</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">13</div>
+          <div class="label">年 BNI 資歷</div>
+        </div>
+      </div>
+
+      <div class="instructor-info reveal reveal-delay-1">
+        <div class="title">交點文化創辦人 / 企業 AI 實戰培訓專家</div>
+        <h3>黃敬峰（AI峰哥）</h3>
+        <p>從 2022 年生成式 AI 元年開始深耕企業培訓。不講理論，只講怎麼用在工作上。上完課就能帶走可以直接用的 AI 工作流和模板。</p>
+        <p>教學風格：<strong style="color:var(--cyan)">一個小時 = 教 20 分鐘 + 實作 30 分鐘 + 討論 10 分鐘</strong>。你不是在聽課，你是在做事。</p>
+
+        <div class="client-logos">
+          <span class="logo-tag">NISSAN</span>
+          <span class="logo-tag">華碩 ASUS</span>
+          <span class="logo-tag">蝦皮 Shopee</span>
+          <span class="logo-tag">國泰人壽</span>
+          <span class="logo-tag">TOTO</span>
+          <span class="logo-tag">精誠資訊</span>
+          <span class="logo-tag">三菱商事</span>
+          <span class="logo-tag">南山人壽</span>
+          <span class="logo-tag">TOYOTA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- Roadmap -->
+<section id="plans" class="roadmap">
+  <div class="container">
+    <p class="overline reveal">ROADMAP</p>
+    <h2 class="reveal">三階段陪跑路線圖<span style="font-size:14px;font-weight:600;color:var(--orange);margin-left:12px;vertical-align:middle;">（預計）</span></h2>
+    <p class="mt-16 reveal" style="max-width:640px;">更完整的陪跑路線圖，會在 Phase 1 盤點、溝通並確認大家的強項、內容與狀況後，製作得更詳細。</p>
+
+    <div style="margin-top:24px;display:flex;flex-direction:column;gap:12px;" class="reveal">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-radius:10px;background:var(--navy2);border:1px solid var(--navy3);">
+        <span style="font-size:18px;min-width:24px;">&#x1F504;</span>
+        <div>
+          <p style="font-size:14px;font-weight:600;color:var(--white);margin-bottom:2px;">每次上課後安排下次內容 + 回家作業</p>
+          <p style="font-size:13px;color:var(--gray300);">不是一次排好所有課程。每次結束後根據進度和吸收狀況，安排下一次的內容，並給予回家作業，讓大家在兩次 coaching 之間持續精進與推進。</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-radius:10px;background:var(--navy2);border:1px solid var(--navy3);">
+        <span style="font-size:18px;min-width:24px;">&#x1F3AF;</span>
+        <div>
+          <p style="font-size:14px;font-weight:600;color:var(--white);margin-bottom:2px;">陪跑重點不在老師講多少，在大家吸收多少、實戰多少</p>
+          <p style="font-size:13px;color:var(--gray300);">這不是演講，是教練式陪跑。你做得出來才算數，聽懂不算。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap-total reveal">
+      <span class="big">6–16</span>
+      <span class="desc">小時彈性陪跑<br>三階段漸進導入</span>
+    </div>
+
+    <!-- Phase 1 -->
+    <div class="phase p1 reveal">
+      <div class="phase-top">
+        <span class="phase-badge">PHASE 1</span>
+        <span class="phase-hours">2 小時</span>
+      </div>
+      <h3>痛點盤點 + AI 基本功</h3>
+      <div class="phase-items">
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>盤點禾東現有流程痛點</h4>
+            <p>從接案、提案、設計、溝通到交付，逐一檢視每個環節的時間消耗與重複性工作。用「高頻率 × 長處理時間」矩陣，找出 AI 最能發揮價值的切入點。</p>
+            <div class="deliverable">產出：痛點清單 + AI 導入優先序</div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>Prompt Engineering — 交辦單六欄位</h4>
+            <p>掌握「角色、任務、格式、語氣、範例、限制」六欄位框架。用禾東的真實案例練習，讓你跟 AI 溝通的品質立刻升級。一張交辦單寫好，結果就對了八成。</p>
+            <div class="deliverable">產出：禾東專屬 AI 指令範本（第一版）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase p2 reveal">
+      <div class="phase-top">
+        <span class="phase-badge">PHASE 2</span>
+        <span class="phase-hours">4 小時</span>
+      </div>
+      <h3>核心 AI 工具實戰</h3>
+      <div class="phase-items">
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>AI 資料查詢與深度研究</h4>
+            <p>用 Perplexity 10 分鐘完成客戶產業研究、競品分析。用 NotebookLM 把客戶的 Brief、品牌手冊丟進去，AI 幫你讀完整份資料。再用 Gemini Deep Research 做深度市場調查，自動產出有引用來源的完整報告。</p>
+            <div class="deliverable">產出：客戶研究報告範本</div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>AI 簡報製作</h4>
+            <p>Gamma 貼上大綱 30 分鐘出一份提案、Gemini 在 Google 生態系內直接產出簡報、Manus 一句話生成完整企劃書。三個工具各有強項，讓你依客戶需求選最適合的。提案從「做 3 天」變成「做 30 分鐘」。</p>
+            <div class="deliverable">產出：禾東提案簡報模板</div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>ChatGPT / Claude 文案生成</h4>
+            <p>網站文案、社群貼文、客戶 EDM、提案企劃書。用交辦單六欄位，AI 寫出來的東西不再「一看就知道是 AI 寫的」。加入你的觀點，AI 只是幫你加速。</p>
+            <div class="deliverable">產出：禾東文案指令範本庫</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase p3 reveal">
+      <div class="phase-top">
+        <span class="phase-badge">PHASE 3</span>
+        <span class="phase-hours">10 小時</span>
+      </div>
+      <h3>AI 開發實戰 + 公司專屬產品</h3>
+      <div class="phase-items">
+
+        <!-- 前半段 -->
+        <div style="padding:14px 0 6px;"><p class="overline" style="font-size:10px;letter-spacing:2px;">PHASE 3 前半段</p><p style="font-size:16px;font-weight:700;color:var(--white);margin-top:4px;">AI 開發實戰 — 從 idea 到產品</p></div>
+
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>用 AI 寫程式入門</h4>
+            <p>你不需要變成工程師，但你需要知道怎麼「指揮 AI 寫程式」。用 Gemini 和 Manus 這類對話式 AI，把腦袋裡的 idea 直接變成可以動的東西。做一個表單、做一個計算機、做一個小工具——讓你知道「原來我也可以做到」。</p>
+            <div class="deliverable">產出：第一個 AI 幫你寫的小工具</div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>Claude Code + AI Agent 深度導入</h4>
+            <p>當你有了基本概念之後，我們導入 Claude Code 和 Claude AI 這類 AI Agent 工具。它不只是幫你寫一段程式，而是幫你建一整個系統。你用嘴巴說需求，它幫你完成。</p>
+            <div class="deliverable">產出：禾東專屬 AI 工作系統</div>
+          </div>
+        </div>
+
+        <!-- 後半段 -->
+        <div style="padding:24px 0 6px;border-top:1px solid rgba(52,199,89,0.15);margin-top:16px;"><p class="overline" style="font-size:10px;letter-spacing:2px;">PHASE 3 後半段</p><p style="font-size:16px;font-weight:700;color:var(--white);margin-top:4px;">打造公司專屬 AI 產品 + 帶團隊上課</p></div>
+
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>公司專屬 AI 產品開發</h4>
+            <p>我們會在陪跑過程中一起腦力激盪，找出最適合禾東的 AI 產品方向。以下是預計可能打造的產品，實際內容依討論結果調整：</p>
+            <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+              <div style="padding:12px 16px;border-radius:8px;background:rgba(52,199,89,0.05);border:1px solid rgba(52,199,89,0.1);">
+                <p style="font-size:13px;color:var(--white);font-weight:600;margin-bottom:2px;">預計 — 電子發票自動化系統</p>
+                <p style="font-size:12px;color:var(--gray300);">跟 AI 說客戶名稱和金額，自動開發票、自動寄 Email。會議中 Demo 過的那個。</p>
+              </div>
+              <div style="padding:12px 16px;border-radius:8px;background:rgba(52,199,89,0.05);border:1px solid rgba(52,199,89,0.1);">
+                <p style="font-size:13px;color:var(--white);font-weight:600;margin-bottom:2px;">預計 — API 串接與自動化工作流</p>
+                <p style="font-size:12px;color:var(--gray300);">串接 WordPress、Google Sheet、Email、LINE。把重複性工作全部交給 AI。</p>
+              </div>
+              <div style="padding:12px 16px;border-radius:8px;background:rgba(52,199,89,0.05);border:1px solid rgba(52,199,89,0.1);">
+                <p style="font-size:13px;color:var(--white);font-weight:600;margin-bottom:2px;">預計 — 多語系網站自動產出</p>
+                <p style="font-size:12px;color:var(--gray300);">一份中文原稿自動產出日文、韓文、英文版。做一次，收三次錢。</p>
+              </div>
+            </div>
+            <div class="deliverable" style="margin-top:14px;">產出：禾東初階 AI 產品（邊用邊優化）</div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="bullet"></div>
+          <div class="phase-item-content">
+            <h4>帶團隊上課 — 種子變教練</h4>
+            <p>先上課的你們，就是最好的內部講師。我們一起討論、規劃適合同事的課程內容，然後由你們來帶、我來輔助。你最懂你的團隊需要什麼，而不是外面的老師亂猜。同事從「老闆叫我學 AI」變成「同事教我好用的東西」，接受度完全不一樣。</p>
+            <div class="deliverable">產出：團隊 AI 培訓計畫 + 第一次內部工作坊</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:24px;padding:20px;border-radius:12px;background:rgba(52,199,89,0.05);border:1px solid rgba(52,199,89,0.15);">
+        <p style="font-size:14px;color:var(--success);font-weight:600;margin-bottom:6px;">Phase 3 的兩個目標</p>
+        <p style="font-size:13px;color:var(--gray200);line-height:1.8;"><strong style="color:var(--white);">1. 打造產品</strong> — 從「會用 AI 工具」升級到「能用 AI 打造產品」。先做出初階版本，邊用邊優化，慢慢把每個系統打磨得更完整。<br><strong style="color:var(--white);">2. 帶動團隊</strong> — 你們先學會了，再帶團隊一起跟上。課程內容一起規劃，你們最懂同事需要什麼。</p>
+      </div>
+    </div>
+
+    <!-- Case Studies -->
+    <p class="overline reveal mt-16">CASE STUDIES</p>
+    <h3 class="reveal mt-8" style="font-size:20px;font-weight:700;">實際客戶導入案例</h3>
+
+    <div class="case-studies">
+      <div class="case-card reveal">
+        <div class="company">綠十字藥品</div>
+        <h4>AI 語音轉報表：業務在外面用嘴巴就能回報</h4>
+        <p style="font-size:13px;color:var(--gray300);line-height:1.7;">上課時現場 Demo，20 分鐘做出語音轉表單系統。業務在外面跑客戶，嘴巴講完就自動產出報表，同步到 Google Sheet。老闆當場追加 AI 顧問導入。</p>
+        <div class="metric">
+          <span class="number">20min</span>
+          <span class="desc">從需求到完成系統</span>
+        </div>
+      </div>
+      <div class="case-card reveal reveal-delay-1">
+        <div class="company">BNI 華醫分會</div>
+        <h4>三家公司聯合 AI 工作坊</h4>
+        <p style="font-size:13px;color:var(--gray300);line-height:1.7;">房地產、赴美生子、醫療體系三家公司一起上課。不同產業互相激盪，每家都帶走自己專屬的 AI 工作流。學 AI 最重要的是腦力激盪，不是獨自摸索。</p>
+        <div class="metric">
+          <span class="number">3 家</span>
+          <span class="desc">跨產業聯合學習</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <p class="overline reveal">NEXT STEP</p>
+    <h2 class="reveal">準備好了嗎？</h2>
+    <p class="reveal">不用猶豫，先聊聊看。30 分鐘的對話，可能改變你接下來三年的工作方式。</p>
+    <div class="cta-buttons reveal">
+      <a href="https://line.me/ti/p/~0976715102" target="_blank" class="btn-primary">LINE 聯繫阿峰老師</a>
+      <a href="mailto:ai@autolab.cloud" class="btn-secondary">Email 聯繫</a>
+    </div>
+    <p class="mt-24 reveal" style="font-size:13px;color:var(--gray400);">LINE / 電話：0976-715-102 ｜ Email：ai@autolab.cloud ｜ 官網：<a href="https://www.autolab.cloud" target="_blank" style="color:var(--cyan);text-decoration:none;">autolab.cloud</a></p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>&#169; 2026 Autolab / 交點文化 — 台灣企業 AI 實戰培訓專家</p>
+    <div class="footer-links">
+      <a href="https://www.autolab.cloud" target="_blank">官網</a>
+      <a href="https://blog.autolab.cloud" target="_blank">部落格</a>
+      <a href="mailto:ai@autolab.cloud">聯絡我們</a>
+    </div>
+    <p class="mt-16" style="font-size:11px;color:var(--gray500);">本提案為禾東創意有限公司專屬方案 ｜ 有效期限：2026 年 4 月 30 日</p>
+  </div>
+</footer>
+
+<!-- Scroll Reveal Script -->
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// Nav background on scroll
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 100) {
+    nav.style.background = 'rgba(10,22,40,0.98)';
+  } else {
+    nav.style.background = 'rgba(10,22,40,0.85)';
+  }
+});
+
+// Counter animation for stat cards
+const counters = document.querySelectorAll('.stat-card .num, .hero-meta .num');
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const text = el.textContent;
+      const match = text.match(/^([\d,]+)/);
+      if (match) {
+        const target = parseInt(match[1].replace(/,/g, ''));
+        const suffix = text.replace(match[1], '');
+        let current = 0;
+        const step = Math.ceil(target / 40);
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current.toLocaleString() + suffix;
+        }, 30);
+      }
+      counterObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObserver.observe(c));
+</script>
+
+</body>
+</html>
